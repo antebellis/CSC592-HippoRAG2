@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/bin/bash -l
 #SBATCH --job-name=hippo
 #SBATCH --partition=gpu-highvram
 #SBATCH --gpus=1

@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/bin/bash -l
 #SBATCH --job-name=hippo-setup
 #SBATCH --partition=cpu
 #SBATCH --cpus-per-task=4
