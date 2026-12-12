@@ -18,6 +18,12 @@ fi
 conda activate "$base/env"
 python -m pip install -r unity/requirements.txt
 python -m pip check
+export HF_HOME="$base/hf" HF_HUB_DOWNLOAD_TIMEOUT=180
+revision=3fa59658547db50a1e8e3346cf057fd0c77ed6ef
+huggingface-cli download nvidia/NV-Embed-v2 --revision "$revision" --max-workers 4
+refs="$HF_HOME/hub/models--nvidia--NV-Embed-v2/refs"
+mkdir -p "$refs"
+printf '%s' "$revision" > "$refs/main"
 python -m pip freeze > "$base/packages-$SLURM_JOB_ID.txt"
 git rev-parse HEAD | tee "$base/setup-$SLURM_JOB_ID.commit"
 run="$base/paper-$SLURM_JOB_ID"

@@ -1,27 +1,23 @@
 # CSC592 · HippoRAG 2 on Unity
 
-From the Windows repo root, run `python unity/deploy.py`. It sends committed `main` over SSH as a Git bundle, clones under your Unity work group and submits setup plus a CUDA smoke test. If you have multiple groups, append the chosen `pi_…` name. Existing runs are preserved.
-
-Alternatively, after pushing to GitHub, run on Unity from your personal directory under `/work/pi_…`:
+Use a full clone in your own directory under `/work/pi_…` on Unity.
 
 ```bash
 git clone https://github.com/antebellis/CSC592-HippoRAG2.git
 cd CSC592-HippoRAG2
-bash unity/start.sh
+bash unity/start.sh full
+squeue -u "$USER"
 ```
 
-Use a full clone. Check `squeue -u "$USER"`, then `setup-*.log` and `hippo-*.log` for `CUDA embedding OK`. Setup saves package versions and commit IDs in `.unity/`. Smoke loads NV-Embed-v2 with its model code. It does not call a chat API.
+Omit `full` to run setup and the CUDA test only. From Windows, `python unity/deploy.py` sends committed main via SSH and starts that same test.
 
-## Evaluation
+The full run installs separate embedding and vLLM environments. A successful CUDA test releases dense retrieval and graph indexing. After indexing and server setup, a single node runs Llama 3.3 70B Instruct on two 80 GB GPUs and NV-Embed-v2 on a third. It checks the sample before evaluating dense and HippoRAG 2. The model comes from Unity’s shared Llama snapshot. No external chat API key is required.
 
-Use an approved OpenAI-compatible endpoint serving `meta-llama/Llama-3.3-70B-Instruct`. Set `LLM_BASE_URL` (including `/v1`) and `HIPPO_API_KEY` in the submitting shell. Use a placeholder for a keyless server. Run from the clone, one job at a time.
+Check `hippo-*.log` for `CUDA embedding OK` and `benchmark-*.log` for `RESULT`. Metrics and top-five passages per question are under `.unity/current/results/`. Package versions are under `.unity/`.
 
-```bash
-sbatch unity/run.sbatch sample
-sbatch --time=08:00:00 unity/run.sbatch dense
-sbatch --time=08:00:00 unity/run.sbatch musique
-```
+| MuSiQue target (%) | Recall@5 | QA F1 |
+|---|---:|---:|
+| Dense | 69.7 | 45.7 |
+| HippoRAG 2 | 74.7 | 48.6 |
 
-Read Recall@5 and QA F1 in the Slurm logs. MuSiQue targets in arXiv:2502.14802v2, Tables 2–3, are 69.7 / 45.7 for dense and 74.7 / 48.6 for HippoRAG 2 (percent). The sample is only a pipeline check.
-
-The runner extracts `5c28f92`, the last main revision before v2. Current upstream rejects the included Llama OpenIE cache. The prepared copy defers unused backend imports, uses literal parsing and reduces loader workers. It preserves NV-Embed-v2, top-5 triples and passages, synonym threshold 0.8, damping 0.5 and temperature 0. MuSiQue reuses all 11,656 extractions for 1,000 questions.
+Source: arXiv:2502.14802v2, Tables 2–3. The runner extracts `5c28f92`, the last main revision before v2. It reuses all 11,656 Llama extractions for 1,000 questions. Current upstream rejects that cache. The prepared copy skips an interactive debugger, defers unused imports, uses literal parsing and limits loader workers. Both methods share passage embeddings with batch size 8. Top-5 triples and passages, synonym threshold 0.8, PPR damping 0.5 and temperature 0 match the paper.

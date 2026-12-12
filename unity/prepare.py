@@ -25,6 +25,8 @@ def prepare(dest):
     # Keep unused GPU backends out of the embedding environment.
     for file in (dest / "src/hipporag").rglob("*.py"):
         code = file.read_text(encoding="utf8")
+        if file.name == "StandardRAG.py":
+            code = code.replace("        import ipdb;\n        ipdb.set_trace()\n", "")
         code = code.replace("from .information_extraction.openie_vllm_offline import VLLMOfflineOpenIE\n", "")
         code = code.replace("self.openie = VLLMOfflineOpenIE(",
                             "from .information_extraction.openie_vllm_offline import VLLMOfflineOpenIE\n            self.openie = VLLMOfflineOpenIE(")

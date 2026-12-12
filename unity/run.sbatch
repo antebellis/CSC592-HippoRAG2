@@ -1,7 +1,8 @@
 #!/bin/bash -l
 #SBATCH --job-name=hippo
-#SBATCH --partition=gpu-highvram
+#SBATCH --partition=gpu-highvram,gpu-preempt-highvram
 #SBATCH --gpus=1
+#SBATCH --constraint=a100|h100|l40s|a40
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=64G
 #SBATCH --time=00:45:00
@@ -21,6 +22,7 @@ model=meta-llama/Llama-3.3-70B-Instruct
 mode=${1:-smoke}
 case "$mode" in
     smoke)
+        export HF_HUB_OFFLINE=1
         python - <<'PY'
 import torch
 from src.hipporag.embedding_model.NVEmbedV2 import NVEmbedV2EmbeddingModel
