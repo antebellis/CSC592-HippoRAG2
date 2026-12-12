@@ -1,4 +1,4 @@
-#!/bin/bash -l
+#!/bin/bash
 #SBATCH --job-name=hippo
 #SBATCH --partition=gpu-highvram,gpu-preempt-highvram
 #SBATCH --gpus=1
@@ -10,9 +10,8 @@
 set -eo pipefail
 cd "$SLURM_SUBMIT_DIR"
 umask 077
-module load conda/latest
 base="$PWD/.unity"
-conda activate "$base/env"
+export PATH="$base/env/bin:$PATH"
 export HF_HOME="$base/hf" PYTHONNOUSERSITE=1 OMP_NUM_THREADS=4 PYTHONHASHSEED=0
 export TOKENIZERS_PARALLELISM=false PYTHONUNBUFFERED=1
 cd -P "$base/current"

@@ -1,4 +1,4 @@
-#!/bin/bash -l
+#!/bin/bash
 #SBATCH -J hippo-index
 #SBATCH -p gpu-highvram
 #SBATCH --gpus=1
