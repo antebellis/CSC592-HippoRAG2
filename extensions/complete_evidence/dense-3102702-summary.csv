@@ -1,0 +1,5 @@
+hops,questions,complete,partial,missing_all,recall5,complete5,initial_hits,initial_total,initial_recall,intermediate_hits,intermediate_total,intermediate_recall,terminal_hits,terminal_total,terminal_recall
+all,1000,375,612,13,0.693833,0.375,1018,1131,0.900088,168,517,0.324952,569,1000,0.569
+2,518,291,221,6,0.775097,0.561776,492,518,0.949807,0,0,,311,518,0.600386
+3,316,82,231,3,0.687764,0.259494,350,389,0.899743,103,243,0.423868,199,316,0.629747
+4,166,2,160,4,0.451807,0.012048,176,224,0.785714,65,274,0.237226,59,166,0.355422
