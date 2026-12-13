@@ -27,3 +27,13 @@ The first command uses the locally saved baseline. Raw predictions stay outside 
 - QA runs include exact match and token F1 by evidence completeness and hop count. These associations are descriptive. Only two dense four-hop cases have complete evidence.
 - Paired comparisons subtract dense from HippoRAG per question. The 95% percentile intervals use 2,000 paired bootstrap draws with seed 592. The question is the sampling unit.
 - Preserve original row order. The runner saves question text and answer aliases without IDs. Both are checked before assigning dataset IDs. Two records have identical text and answers, so swapping just those rows cannot be detected.
+
+## Two-GPU retry for Unity job 3113961
+
+From the local repo root, use `python extensions/complete_evidence/unity_job.py --preview` to inspect the request. This targets the existing Unity checkout at bf8b236 with a completed graph, passage embeddings and model caches.
+
+`python extensions/complete_evidence/unity_job.py --replace-pending 3113961` submits the smaller job on hold, holds the original pending job (may reset priority), then releases the new one. Keep the original held to avoid simultaneous writes. If interrupted, check both with `ssh unity 'squeue -u $USER'` before releasing either one.
+
+The first GPU encodes passage and fact queries in batches of eight, then exits. Llama uses both GPUs. The CPU retrieval process reads the saved vectors. This skips the sample and reuses the existing MuSiQue index.
+
+After completion, run `python extensions/complete_evidence/unity_job.py --collect JOB` with the numeric QA job ID. It downloads both JSON files and scores them locally.
