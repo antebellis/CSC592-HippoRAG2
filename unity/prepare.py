@@ -25,6 +25,13 @@ def prepare(dest):
     # Keep unused GPU backends out of the embedding environment.
     for file in (dest / "src/hipporag").rglob("*.py"):
         code = file.read_text(encoding="utf8")
+        if file.name == "openai_gpt.py":
+            code = code.replace("httpx.Timeout(5*60, read=5*60)", "httpx.Timeout(20*60)")
+        if file.name in {"StandardRAG.py", "HippoRAG.py"}:
+            code = code.replace(
+                '        all_qa_results = [self.llm_model.infer(qa_messages) for qa_messages in tqdm(all_qa_messages, desc="QA Reading")]',
+                '        with ThreadPoolExecutor(max_workers=4) as pool:\n'
+                '            all_qa_results = list(tqdm(pool.map(self.llm_model.infer, all_qa_messages), total=len(all_qa_messages), desc="QA Reading"))')
         if file.name == "StandardRAG.py":
             code = code.replace("        import ipdb;\n        ipdb.set_trace()\n",
                                 '        self.prompt_template_manager = PromptTemplateManager('
