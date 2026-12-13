@@ -118,10 +118,10 @@ def summarize(rows):
         yield summary
 
 
-def compare(base, graph, draws=2000):
+def compare(base, graph, draws=2000, *, labels=("dense", "hipporag")):
     rng = Random(592)
-    if [r["id"] for r in base] != [r["id"] for r in graph]:
-        raise ValueError("Unpaired question IDs")
+    if [(r["id"], r["hops"]) for r in base] != [(r["id"], r["hops"]) for r in graph]:
+        raise ValueError("Unpaired question IDs or hop counts")
     for (hops, left), (_, right) in zip(groups(base), groups(graph), strict=True):
         keys = ["recall5", "complete5"]
         if "f1" in left[0] and "f1" in right[0]:
@@ -130,8 +130,8 @@ def compare(base, graph, draws=2000):
             delta = [b[key]-a[key] for a, b in zip(left, right, strict=True)]
             samples = sorted(fmean(rng.choices(delta, k=len(delta))) for _ in range(draws))
             yield dict(hops=hops, metric=key, questions=len(delta),
-                       dense=round(fmean(r[key] for r in left), 6),
-                       hipporag=round(fmean(r[key] for r in right), 6),
+                       **{labels[0]: round(fmean(r[key] for r in left), 6),
+                          labels[1]: round(fmean(r[key] for r in right), 6)},
                        difference=round(fmean(delta), 6),
                        lower95=round(samples[int(.025*draws)], 6),
                        upper95=round(samples[int(.975*draws)-1], 6))

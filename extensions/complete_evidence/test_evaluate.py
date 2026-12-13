@@ -1,4 +1,5 @@
 import unittest
+from bm25_check import retrieve
 from evaluate import compare, coverage, qa_scores, roles, score, summarize
 
 
@@ -15,6 +16,33 @@ def docs(order):
 
 
 class EvidenceTests(unittest.TestCase):
+    def test_bm25_ranking_and_ties(self):
+        passages = ["none", "other", "also", "last", "Ada", "Ada Ada"]
+        self.assertEqual(next(retrieve([dict(question="ADA?")], passages)),
+                         ["Ada Ada", "Ada", "none", "other", "also"])
+
+    def test_paired_qa_with_controlled_answers(self):
+        questions = [question(), dict(question(), id="second", question="Who else?")]
+        predictions = [dict(question=q["question"], gold_answers=["Ada", "Ada Lovelace"],
+                            top5=docs(order), answer=answer)
+                       for q, order, answer in zip(questions, ["ABCDE", "DEFGH"],
+                                                   ["Ada Lovelace", "Ada Byron"])]
+        run = dict(stage="dense", dataset="musique", questions=2, predictions=predictions,
+                   retrieval={"Recall@5": 0.5}, qa={"ExactMatch": 0.5, "F1": 0.8333})
+        dense = score(questions, run)
+        summary = next(summarize(dense))
+        self.assertEqual((summary["complete_em"], summary["incomplete_em"]), (1, 0))
+        self.assertAlmostEqual(summary["incomplete_f1"], 2/3, places=6)
+        predictions[1].update(answer="Ada")
+        graph = score(questions, dict(run, stage="musique", qa={"ExactMatch": 1, "F1": 1}))
+        metrics = {r["metric"]: r for r in compare(dense, graph, draws=100) if r["hops"] == "all"}
+        self.assertEqual(metrics["complete5"]["difference"], 0)
+        self.assertEqual(metrics["em"]["difference"], 0.5)
+        self.assertAlmostEqual(metrics["f1"]["difference"], 1/6, places=6)
+        self.assertEqual(metrics["f1"]["hipporag"], 1)
+        with self.assertRaisesRegex(ValueError, "hop counts"):
+            list(compare(dense, [graph[0], dict(graph[1], hops=4)]))
+
     def test_rank_and_partial(self):
         r = coverage(question(), docs("CDEFA"))
         self.assertEqual(r["ranks"], "5 0 1")

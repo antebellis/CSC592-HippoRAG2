@@ -20,6 +20,8 @@ python extensions/complete_evidence/evaluate.py "$r/dense-JOB.json" --hipporag "
 
 The first command uses the locally saved baseline. Raw predictions stay outside Git. The derived dense CSVs in this folder come from job 3102702. New outputs go to `.unity/evidence/` or `--out DIR`.
 
+For a CPU-only check from a fresh clone, run `python extensions/complete_evidence/bm25_check.py`. It compares BM25 with the saved dense scores on all 1,000 questions. The control CSV reports dense minus BM25. BM25 uses lowercase word tokens, unique query terms, k1=1.2, b=0.75 and corpus order for ties.
+
 ## Read the results
 
 - Recall@5 averages each question's fraction of annotated passages retrieved. Complete Recall@5 averages the indicator that all were found. Columns use fractions from 0 to 1.
