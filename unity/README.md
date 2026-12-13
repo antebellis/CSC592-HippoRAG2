@@ -20,4 +20,4 @@ Check `hippo-*.log` for `CUDA embedding OK` and `benchmark-*.log` for `RESULT`. 
 | Dense | 69.7 | 45.7 |
 | HippoRAG 2 | 74.7 | 48.6 |
 
-Source: arXiv:2502.14802v2, Tables 2–3. The runner extracts `5c28f92`, the last main revision before v2. It reuses all 11,656 Llama extractions for 1,000 questions. Current upstream rejects that cache. The prepared copy skips an interactive debugger, defers unused imports, uses literal parsing and limits loader workers. Both methods share passage embeddings with batch size 8. Top-5 triples and passages, synonym threshold 0.8, PPR damping 0.5 and temperature 0 match the paper.
+Source: arXiv:2502.14802v2, Tables 2–3. The runner extracts `5c28f92`, the last main revision before v2. It reuses all 11,656 Llama extractions for 1,000 questions. Current upstream rejects that cache. The prepared copy replaces a debugger with the missing dense QA prompt manager, defers unused imports, uses literal parsing and limits loader workers. Both methods share passage embeddings with batch size 8. Top-5 triples and passages, synonym threshold 0.8, PPR damping 0.5 and temperature 0 match the paper.
