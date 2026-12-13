@@ -39,3 +39,5 @@ From the local repo root, use `python extensions/complete_evidence/unity_job.py 
 The first GPU encodes passage and fact queries in batches of eight, then exits. Llama uses both GPUs. The CPU retrieval process reads the saved vectors. This skips the sample and reuses the existing MuSiQue index.
 
 After completion, run `python extensions/complete_evidence/unity_job.py --collect JOB` with the numeric QA job ID. It downloads both JSON files and scores them locally.
+
+If workspace SSH is blocked, run `python extensions/complete_evidence/watch_unity.py` in a regular terminal with working noninteractive Unity SSH. It tracks the newest project QA job submitted in the past seven days, writes local `.unity/queue.txt` every two minutes and downloads both results on completion. Use `--job JOB` to select a job, `--once` for one check or Ctrl+C to stop. No scheduler changes.
