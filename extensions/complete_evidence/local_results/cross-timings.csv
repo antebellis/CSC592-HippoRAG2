@@ -1,0 +1,9 @@
+dataset,n,median_ms,p95_ms
+2wikimultihopqa,1000,2.1878,3.9624
+hotpotqa,1000,2.1868,3.0778
+lveval,124,2.3705,4.3857
+musique-original,1000,1.9017,2.8766
+musique,1000,1.8603,2.9742
+narrativeqa_dev_10_doc,293,2.4594,3.3792
+nq_rear,1000,2.0472,2.3637
+popqa,1000,2.2402,3.9127

@@ -1,0 +1,5 @@
+complete_evidence,questions,f1_difference,higher,lower,tied
+neither,748,-0.001483,35,38,675
+gained,70,0.468734,37,1,32
+both,180,0.034197,17,9,154
+lost,2,0.0,0,0,2

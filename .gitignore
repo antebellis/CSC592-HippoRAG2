@@ -23,3 +23,18 @@ clear_outputs_and_logs.sh
 # Ignore the env file
 .env
 /.unity/
+
+# Keep presentation materials and deck exports local
+/presentation/
+*.ppt
+*.pptx
+*.pptm
+*.pps
+*.ppsx
+*.ppsm
+*.pot
+*.potx
+*.potm
+*.odp
+*.otp
+*.key
