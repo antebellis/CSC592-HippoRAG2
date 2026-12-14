@@ -1,6 +1,6 @@
-# CSC592 · HippoRAG 2 on Unity
+# Running HippoRAG 2 on Unity
 
-Use a full clone in your own directory under `/work/pi_…` on Unity.
+Use a full clone in your Unity work directory. The scripts use Slurm, Conda and Python 3.11. They install the [embedding packages](requirements.txt) and [vLLM packages](server-setup.sbatch) in separate environments. You need access to Unity’s shared Llama 3.3 70B Instruct weights for QA.
 
 ```bash
 git clone https://github.com/antebellis/CSC592-HippoRAG2.git
@@ -9,17 +9,13 @@ bash unity/start.sh full
 squeue -u "$USER"
 ```
 
-Omit `full` to run setup and the CUDA test only. From Windows, `python unity/deploy.py` sends committed main via SSH and starts that same test.
+Omit `full` for setup and a CUDA test only. The full workflow runs the test, dense retrieval and indexing before QA. Look for `CUDA embedding OK` in `hippo-*.log` and `RESULT` in `benchmark-*.log`. Predictions go to `.unity/current/results/`. The setup jobs save package versions under `.unity/`.
 
-The full run installs separate embedding and vLLM environments. A successful CUDA test releases dense retrieval and graph indexing. After indexing and server setup, a single node runs Llama 3.3 70B Instruct on two 80 GB GPUs and NV-Embed-v2 on a third. It checks the sample before evaluating dense and HippoRAG 2. The model comes from Unity’s shared Llama snapshot. No external chat API key is required.
+## What came up during reproduction
 
-Check `hippo-*.log` for `CUDA embedding OK` and `benchmark-*.log` for `RESULT`. Metrics and top-five passages per question are under `.unity/current/results/`. Package versions are under `.unity/`.
+- **Git history matters.** The current upstream loader rejected the supplied MuSiQue extractions. [prepare.py](prepare.py) extracts the paper-era source from `5c28f92` into a separate directory and checks all 11,656 passages. For a shallow clone, run `git fetch --unshallow`.
+- **Use the setup script.** It removes a debugger stop, initializes the missing dense QA prompt manager and reduces data loader workers. The server and embedding scripts pin different Transformers versions.
+- **Check the model path.** [benchmark.sbatch](benchmark.sbatch) points to a specific Unity snapshot. Check that it is readable before submitting. The reader runs locally on the compute node.
+- **GPU allocation was the bottleneck.** Indexing needs one GPU. QA requests three 80 GB GPUs on one node. Dense retrieval and indexing finished, but the full QA comparison did not. A pending job in `squeue` can simply mean the node is unavailable.
 
-| MuSiQue target (%) | Recall@5 | QA F1 |
-|---|---:|---:|
-| Dense | 69.7 | 45.7 |
-| HippoRAG 2 | 74.7 | 48.6 |
-
-Source: arXiv:2502.14802v2, Tables 2–3. The runner extracts `5c28f92`, the last main revision before v2. It reuses all 11,656 Llama extractions for 1,000 questions. Current upstream rejects that cache. The prepared copy replaces a debugger with the missing dense QA prompt manager, defers unused imports, uses literal parsing and limits loader workers. Both methods share passage embeddings with batch size 8. Top-5 triples and passages, synonym threshold 0.8, PPR damping 0.5 and temperature 0 match the paper.
-
-QA sends up to four requests concurrently, preserves question order and allows 20 minutes per read. The SQLite cache reuses finished answers on restart.
+The paper reports 69.7% dense Recall@5 on 1,000 MuSiQue questions. I got 69.38%. See [Tables 2 and 3](https://arxiv.org/pdf/2502.14802v2#page=7) for the published results.
